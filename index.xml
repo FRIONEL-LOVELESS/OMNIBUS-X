@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+<meta charset='utf-8'/>
+<meta content='width=device-width, initial-scale=1' name='viewport'/>
+<title><data:view.title.escaped/></title>
+<b:skin><![CDATA[
+:root{--nl-bg:#0b120d;--nl-panel:#0f1912;--nl-ink:#c2f5cb;--nl-accent:#39ff6a;--nl-gold:#f4bf4f;--nl-rule:#214429}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nl-bg);color:var(--nl-ink);font-family:"Times New Roman",Times,Georgia,serif;font-size:12pt;font-weight:400}
+#nl-repair-root{max-width:1280px;margin:16px auto;padding:14px;background:var(--nl-panel);border:1px solid var(--nl-rule);border-radius:6px}
+.nl-hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--nl-rule);padding-bottom:8px;margin-bottom:12px}
+.nl-bar{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.nl-btn{background:#142619;color:var(--nl-ink);border:1px solid var(--nl-rule);padding:5px 10px;border-radius:4px;cursor:pointer;font-family:monospace;font-size:11px}
+.nl-btn.active,.nl-btn:hover{background:var(--nl-accent);color:#070c08}
+.nl-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+@media(max-width:900px){.nl-grid{grid-template-columns:1fr}}
+.nl-card{background:#0b120d;border:1px solid var(--nl-rule);border-radius:5px;padding:10px}
+.nl-plates{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px}
+.nl-plate{border:1px solid var(--nl-rule);padding:8px;border-radius:4px;background:#0f1912}
+.nl-meta{font-family:monospace;font-size:11px;color:var(--nl-gold)}
+.nl-list{max-height:260px;overflow:auto;font-size:11pt;line-height:1.45}
+]]></b:skin>
+</head>
+<body>
+<b:section class='nl-main' id='nl-atlas-section' showaddelement='yes'>
+<b:widget id='HTML90' locked='false' title='OMNIBUS 8-Tier Atlas v3' type='HTML' version='2'>
+<b:includable id='main'>
+<div data-atlas-version='v3' data-canon='80-book-1611-kjva' data-tiers='T1-T8' id='nl-repair-root'>
+  <div class='nl-hdr'>
+    <div>
+      <div class='nl-meta'>NEXUS LOGISTICS · OMNIBUS 8-TIER ATLAS v3</div>
+      <strong>1611 KJV + Apocrypha · T5–T8 Hazard Plates · Live Telemetry</strong>
+    </div>
+    <div class='nl-meta' id='nl-sync-status'>SYNC: STANDBY</div>
+  </div>
+  <div class='nl-bar' id='nl-tier-tabs'></div>
+  <div class='nl-grid'>
+    <div class='nl-card'>
+      <div class='nl-meta'>CANON INDEX (80 BOOKS)</div>
+      <input class='nl-btn' id='nl-book-filter' placeholder='Filter book or section...' style='width:100%;margin:6px 0;text-align:left' type='text'/>
+      <div class='nl-list' id='nl-canon-list'></div>
+    </div>
+    <div class='nl-card'>
+      <div class='nl-meta'>HAZARD PLATES (T5–T8) &amp; LIVE FEEDS</div>
+      <div class='nl-plates' id='nl-hazard-plates'></div>
+      <div class='nl-bar' style='margin-top:10px'>
+        <button class='nl-btn' id='nl-sync-usgs' type='button'>Sync USGS</button>
+        <button class='nl-btn' id='nl-sync-nws' type='button'>Sync NWS</button>
+        <button class='nl-btn' id='nl-verify-root' type='button'>Verify Root</button>
+      </div>
+      <div class='nl-list' id='nl-telemetry-log'></div>
+    </div>
+  </div>
+</div>
+<script type='text/javascript'>
+//<![CDATA[
+(function(){
+  const root=document.getElementById('nl-repair-root');
+  if(!root)return;
+  const TIERS=['T1·Foundations','T2·Ratios','T3·Ledger','T4·UML','T5·Seismic','T6·Hydro','T7·Atmospheric','T8·Orbital'];
+  const OT=['Genesis','Exodus','Leviticus','Numbers','Deuteronomy','Joshua','Judges','Ruth','1 Samuel','2 Samuel','1 Kings','2 Kings','1 Chronicles','2 Chronicles','Ezra','Nehemiah','Esther','Job','Psalms','Proverbs','Ecclesiastes','Song of Solomon','Isaiah','Jeremiah','Lamentations','Ezekiel','Daniel','Hosea','Joel','Amos','Obadiah','Jonah','Micah','Nahum','Habakkuk','Zephaniah','Haggai','Zechariah','Malachi'];
+  const AP=['1 Esdras','2 Esdras','Tobit','Judith','Additions to Esther','Wisdom of Solomon','Sirach','Baruch','Letter of Jeremiah','Prayer of Azariah','Susanna','Bel and the Dragon','Prayer of Manasseh','1 Maccabees','2 Maccabees'];
+  const NT=['Matthew','Mark','Luke','John','Acts','Romans','1 Corinthians','2 Corinthians','Galatians','Ephesians','Philippians','Colossians','1 Thessalonians','2 Thessalonians','1 Timothy','2 Timothy','Titus','Philemon','Hebrews','James','1 Peter','2 Peter','1 John','2 John','3 John','Jude','Revelation'];
+  const BOOKS=[...OT.map((t,i)=>({n:i+1,c:'OT',t})),...AP.map((t,i)=>({n:i+40,c:'AP',t})),...NT.map((t,i)=>({n:i+55,c:'NT',t}))];
+  const PLATES=[
+    {id:'T5',title:'Plate T5 · Seismic',code:'USGS-M4.5+',note:'Crustal fault & subduction monitor'},
+    {id:'T6',title:'Plate T6 · Hydro',code:'NWS-RIVER',note:'Flood stage & micro-hydro discharge'},
+    {id:'T7',title:'Plate T7 · Atmospheric',code:'NWS-ALERTS',note:'Severe convective & barometric watch'},
+    {id:'T8',title:'Plate T8 · Compound',code:'MULTI-HAZARD',note:'Cross-tier cascade & routing lock'}
+  ];
+  const tabsEl=document.getElementById('nl-tier-tabs');
+  const listEl=document.getElementById('nl-canon-list');
+  const platesEl=document.getElementById('nl-hazard-plates');
+  const logEl=document.getElementById('nl-telemetry-log');
+  const statusEl=document.getElementById('nl-sync-status');
+  const filterEl=document.getElementById('nl-book-filter');
+  let activeTier=TIERS[4];
+  function logMsg(tag,msg){
+    const row=document.createElement('div');
+    row.textContent='['+new Date().toISOString().slice(11,19)+'] '+tag+': '+msg;
+    logEl.prepend(row);
+  }
+  function renderTabs(){
+    tabsEl.innerHTML='';
+    TIERS.forEach(t=>{
+      const b=document.createElement('button');
+      b.type='button';
+      b.className='nl-btn'+(t===activeTier?' active':'');
+      b.textContent=t;
+      b.onclick=()=>{activeTier=t;renderTabs();logMsg('TIER',t);};
+      tabsEl.appendChild(b);
+    });
+  }
+  function renderBooks(){
+    const q=(filterEl.value||'').toLowerCase().trim();
+    const rows=BOOKS.filter(b=>!q||b.t.toLowerCase().includes(q)||b.c.toLowerCase().includes(q)||String(b.n)===q);
+    listEl.innerHTML=rows.map(b=>'<div><span class="nl-meta">'+String(b.n).padStart(2,'0')+'·'+b.c+'</span> '+b.t+'</div>').join('');
+  }
+  function renderPlates(){
+    platesEl.innerHTML=PLATES.map(p=>'<div class="nl-plate"><div class="nl-meta">'+p.code+'</div><strong>'+p.title+'</strong><div style="font-size:10.5pt;margin-top:4px">'+p.note+'</div></div>').join('');
+  }
+  async function syncUSGS(){
+    statusEl.textContent='SYNC: USGS...';
+    try{
+      const r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson');
+      const j=await r.json();
+      const top=(j.features||[]).slice(0,5).map(f=>f.properties.title).join(' | ');
+      logMsg('USGS',top||'No M4.5+ events');
+      statusEl.textContent='SYNC: USGS OK';
+    }catch(e){logMsg('USGS-ERR',e.message);statusEl.textContent='SYNC: USGS FALLBACK';}
+  }
+  async function syncNWS(){
+    statusEl.textContent='SYNC: NWS...';
+    try{
+      const r=await fetch('https://api.weather.gov/alerts/active?status=actual&limit=5',{headers:{Accept:'application/geo+json'}});
+      const j=await r.json();
+      const top=(j.features||[]).map(f=>f.properties.event).join(' | ');
+      logMsg('NWS',top||'No active alerts');
+      statusEl.textContent='SYNC: NWS OK';
+    }catch(e){logMsg('NWS-ERR',e.message);statusEl.textContent='SYNC: NWS FALLBACK';}
+  }
+  document.getElementById('nl-sync-usgs').onclick=syncUSGS;
+  document.getElementById('nl-sync-nws').onclick=syncNWS;
+  document.getElementById('nl-verify-root').onclick=()=>{
+    const ok=!!document.getElementById('nl-repair-root')&&BOOKS.length===80&&PLATES.length===4;
+    logMsg('VERIFY',ok?'PASS (80 books, T5-T8 intact)':'FAIL');
+  };
+  filterEl.oninput=renderBooks;
+  renderTabs();renderBooks();renderPlates();
+  logMsg('INIT','80-book 1611 KJV+Apocrypha & T5-T8 plates mounted');
+})();
+//]]>
+</script>
+</b:includable>
+</b:widget>
+</b:section>
+</body>
+</html>
